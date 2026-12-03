@@ -5,4 +5,4 @@ VALUES
     ('Зарплата', 'INCOME'),
     ('Спортзал', 'EXPENSE'),
     ('Подписки сервисов', 'EXPENSE')
-ON CONFLICT DO NOTHING;
+    ON CONFLICT DO NOTHING;

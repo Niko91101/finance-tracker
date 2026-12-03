@@ -49,17 +49,17 @@ public class TransactionRepositoryTest extends IntegrationTestBase {
         user = userRepository.save(UserTestFactory.createDefaultUser());
 
         Category food = categoryRepository.save(CategoryTestFactory.createCategory(
-                "Еда",
+                "Тестовая еда",
                 TypeTransactions.EXPENSE
         ));
 
         Category taxi = categoryRepository.save(CategoryTestFactory.createCategory(
-                "Такси",
+                "Тестовое такси",
                 TypeTransactions.EXPENSE
         ));
 
         Category salary = categoryRepository.save(CategoryTestFactory.createCategory(
-                "Зарплата",
+                "Тестовая зарплата",
                 TypeTransactions.INCOME
         ));
 
@@ -110,12 +110,12 @@ public class TransactionRepositoryTest extends IntegrationTestBase {
         );
 
         assertEquals(2, result.size());
-        assertEquals("Еда", result.getFirst().categoryName());
+        assertEquals("Тестовая еда", result.getFirst().categoryName());
 
         assertEquals(2, result.getFirst().transactionCount());
         assertEquals(new BigDecimal("1200.00"), result.getFirst().totalAmount());
 
-        assertEquals("Такси", result.get(1).categoryName());
+        assertEquals("Тестовое такси", result.get(1).categoryName());
         assertEquals(1, result.get(1).transactionCount());
         assertEquals(new BigDecimal("300.00"), result.get(1).totalAmount());
     }
@@ -131,9 +131,9 @@ public class TransactionRepositoryTest extends IntegrationTestBase {
         );
 
         assertEquals(3, result.size());
-        assertEquals("Зарплата", result.getFirst().categoryName());
-        assertEquals("Такси", result.getLast().categoryName());
-        assertEquals("Еда", result.get(1).categoryName());
+        assertEquals("Тестовая зарплата", result.getFirst().categoryName());
+        assertEquals("Тестовое такси", result.getLast().categoryName());
+        assertEquals("Тестовая еда", result.get(1).categoryName());
 
         assertEquals(1, result.getFirst().transactionCount());
         assertEquals(new BigDecimal("50000.00"), result.getFirst().totalAmount());
@@ -156,8 +156,8 @@ public class TransactionRepositoryTest extends IntegrationTestBase {
         );
 
         assertEquals(2, result.size());
-        assertEquals("Зарплата", result.getFirst().categoryName());
-        assertEquals("Еда", result.get(1).categoryName());
+        assertEquals("Тестовая зарплата", result.getFirst().categoryName());
+        assertEquals("Тестовая еда", result.get(1).categoryName());
 
         assertEquals(1, result.getFirst().transactionCount());
         assertEquals(new BigDecimal("50000.00"), result.getFirst().totalAmount());
@@ -176,7 +176,7 @@ public class TransactionRepositoryTest extends IntegrationTestBase {
         );
 
         assertEquals(1, result.size());
-        assertEquals("Еда", result.getFirst().categoryName());
+        assertEquals("Тестовая еда", result.getFirst().categoryName());
         assertEquals(2, result.getFirst().transactionCount());
         assertEquals(new BigDecimal("1200.00"), result.getFirst().totalAmount());
     }

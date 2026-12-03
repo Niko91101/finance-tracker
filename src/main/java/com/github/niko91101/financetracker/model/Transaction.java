@@ -25,6 +25,7 @@ public class Transaction {
     private BigDecimal amount;
 
     @Builder.Default
+    @Column(nullable = false)
     private LocalDate date = LocalDate.now();
 
     private String description;
@@ -34,6 +35,6 @@ public class Transaction {
     private Category category;
 
     @ManyToOne
-    @JoinColumn(name = "user_id")
+    @JoinColumn(name = "user_id", nullable = false)
     private User user;
 }
