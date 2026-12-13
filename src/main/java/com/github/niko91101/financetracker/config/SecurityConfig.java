@@ -16,6 +16,7 @@ public class SecurityConfig {
         return http
                 .authorizeHttpRequests(rules -> rules
                         .requestMatchers(HttpMethod.POST, "/users").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/csrf").permitAll()
                         .anyRequest().authenticated())
                 .httpBasic(Customizer.withDefaults())
                 .build();

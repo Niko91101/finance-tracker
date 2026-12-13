@@ -1,19 +1,25 @@
 package com.github.niko91101.financetracker.security;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.niko91101.financetracker.IntegrationTestBase;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+
 
 
 @SpringBootTest
@@ -22,6 +28,9 @@ public class SecurityIntegrationTest extends IntegrationTestBase {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private ObjectMapper objectMapper;
 
     private MockHttpServletRequestBuilder registrationRequest(String username, String password) {
 
@@ -45,11 +54,32 @@ public class SecurityIntegrationTest extends IntegrationTestBase {
 
     @Test
     void shouldReturnCreatedIfCsrfTokenIsAvailable() throws Exception {
+
+        MvcResult csrfResult = mockMvc.perform(
+                        get("/csrf")
+                )
+                .andExpect(status().isOk())
+                .andReturn();
+
+        String responseBody = csrfResult.getResponse().getContentAsString();
+
+        JsonNode root = objectMapper.readTree(responseBody);
+
+        String token = root.get("token").asText();
+        String headerName = root.get("headerName").asText();
+
+        MockHttpSession session = (MockHttpSession) csrfResult.getRequest().getSession(false);
+
+        assertNotNull(session);
+
         mockMvc.perform(
                         registrationRequest("teststas", "testpassword")
-                                .with(csrf())
+                                .session(session)
+                                .header(headerName, token)
                 )
                 .andExpect(status().isCreated());
+
+
     }
 
     @Test
