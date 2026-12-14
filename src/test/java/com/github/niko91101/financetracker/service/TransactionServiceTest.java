@@ -18,9 +18,11 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -107,6 +109,23 @@ class TransactionServiceTest {
         verifyNoInteractions(userRepository);
     }
 
+    @Test
+    @DisplayName("Должен суммировать транзакции с суммой от 500 включительно")
+    void shouldSumTransactionsWithAmountGreaterThanOrEqualTo500() {
+
+        List<Transaction> transactions = List.of(
+                Transaction.builder().amount(new BigDecimal("100.00")).build(),
+                Transaction.builder().amount(new BigDecimal("499.99")).build(),
+                Transaction.builder().amount(new BigDecimal("500.00")).build(),
+                Transaction.builder().amount(new BigDecimal("500.01")).build(),
+                Transaction.builder().amount(new BigDecimal("1000.00")).build()
+        );
+
+        BigDecimal result = transactionService.sumTransactionsWithAmountMore500(transactions);
+
+        assertEquals(0, result.compareTo(new BigDecimal("2000.01")));
+
+    }
 
 
 }
