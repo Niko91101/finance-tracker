@@ -1,15 +1,13 @@
 package com.github.niko91101.financetracker.service;
 
-import com.github.niko91101.financetracker.exception.UserNotFoundException;
 import com.github.niko91101.financetracker.model.User;
 import com.github.niko91101.financetracker.repository.UserRepository;
+import com.github.niko91101.financetracker.security.CustomUserDetails;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -22,11 +20,11 @@ public class DatabaseUserDetailsService implements UserDetailsService {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new UsernameNotFoundException("Пользователь с username " + username + " не найден"));
 
-        return org.springframework.security.core.userdetails.User
+        return CustomUserDetails
                 .builder()
-                .username(user.getUsername())
                 .password(user.getPassword())
-                .authorities(List.of())
+                .userId(user.getId())
+                .username(user.getUsername())
                 .build();
     }
 }
