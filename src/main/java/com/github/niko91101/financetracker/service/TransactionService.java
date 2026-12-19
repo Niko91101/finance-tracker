@@ -46,8 +46,8 @@ public class TransactionService {
     }
 
     @Transactional(readOnly = true)
-    public TransactionResponse getTransactionalById(Long id) {
-        Transaction transaction = transactionRepository.findById(id)
+    public TransactionResponse getTransactionalById(Long id, Long userId) {
+        Transaction transaction = transactionRepository.findByIdAndUserId(id, userId)
                 .orElseThrow(() -> new TransactionNotFoundException(id));
 
         return transactionMapper.toResponse(transaction);
