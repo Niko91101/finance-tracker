@@ -46,7 +46,7 @@ public class TransactionService {
     }
 
     @Transactional(readOnly = true)
-    public TransactionResponse getTransactionalById(Long id, Long userId) {
+    public TransactionResponse getTransactionById(Long id, Long userId) {
         Transaction transaction = transactionRepository.findByIdAndUserId(id, userId)
                 .orElseThrow(() -> new TransactionNotFoundException(id));
 

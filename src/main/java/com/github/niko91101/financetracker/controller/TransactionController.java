@@ -6,7 +6,6 @@ import com.github.niko91101.financetracker.dto.response.TransactionResponse;
 import com.github.niko91101.financetracker.dto.response.TransactionShortResponse;
 import com.github.niko91101.financetracker.enums.TypeTransactions;
 import com.github.niko91101.financetracker.mapper.TransactionMapper;
-import com.github.niko91101.financetracker.model.Transaction;
 import com.github.niko91101.financetracker.security.CustomUserDetails;
 import com.github.niko91101.financetracker.service.TransactionService;
 import jakarta.validation.Valid;
@@ -37,7 +36,7 @@ public class TransactionController {
     @GetMapping("/{id}")
     public ResponseEntity<TransactionResponse> getTransactionById(@PathVariable Long id,
                                                                   @AuthenticationPrincipal CustomUserDetails user) {
-        return ResponseEntity.ok(transactionService.getTransactionalById(id, user.getUserId()));
+        return ResponseEntity.ok(transactionService.getTransactionById(id, user.getUserId()));
     }
 
     @GetMapping("/filter")

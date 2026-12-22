@@ -4,7 +4,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.niko91101.financetracker.IntegrationTestBase;
 import com.github.niko91101.financetracker.dto.request.CreateTransactionRequest;
-import com.github.niko91101.financetracker.model.Transaction;
 import com.github.niko91101.financetracker.repository.CategoryRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,13 +17,13 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 
 import java.math.BigDecimal;
 
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 
 @SpringBootTest
@@ -65,6 +64,34 @@ public class SecurityIntegrationTest extends IntegrationTestBase {
         return post("/users")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(body);
+
+    }
+
+    private Long createTransaction(String username, String password, Long userId) throws Exception {
+
+        CreateTransactionRequest transaction = CreateTransactionRequest.builder()
+                .amount(new BigDecimal("500.00"))
+                .description("Description")
+                .categoryId(categoryRepository.findByName("Еда").orElseThrow().getId())
+                .userId(userId).build();
+
+        String transactionBody = objectMapper.writeValueAsString(transaction);
+
+        MvcResult savedTransaction = mockMvc.perform(
+                        post("/transaction")
+                                .with(csrf())
+                                .with(httpBasic(username, password))
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(transactionBody)
+                )
+                .andExpect(status().isCreated())
+                .andReturn();
+
+        String responseBodySavedTransaction = savedTransaction.getResponse().getContentAsString();
+
+        JsonNode rootTransaction = objectMapper.readTree(responseBodySavedTransaction);
+
+        return rootTransaction.get("id").asLong();
 
     }
 
@@ -167,35 +194,14 @@ public class SecurityIntegrationTest extends IntegrationTestBase {
 
         registerUser("Nikolai", "password123");
 
-        CreateTransactionRequest transaction = CreateTransactionRequest.builder()
-                .amount(new BigDecimal("500.00"))
-                .description("Description")
-                .categoryId(categoryRepository.findByName("Еда").orElseThrow().getId())
-                .userId(ownerId).build();
-
-        String transactionBody = objectMapper.writeValueAsString(transaction);
-
-        MvcResult savedTransaction = mockMvc.perform(
-                        post("/transaction")
-                                .with(csrf())
-                                .with(httpBasic(ownerUsername, ownerPassword))
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content(transactionBody)
-                )
-                .andExpect(status().isCreated())
-                .andReturn();
-
-        String responseBodySavedTransaction = savedTransaction.getResponse().getContentAsString();
-
-        JsonNode rootTransaction = objectMapper.readTree(responseBodySavedTransaction);
-
-        Long transactionId = rootTransaction.get("id").asLong();
+        Long transactionId = createTransaction(ownerUsername, ownerPassword, ownerId);
 
         mockMvc.perform(
                         get("/transaction/{id}", transactionId)
                                 .with(httpBasic("Nikolai", "password123"))
                 )
-                .andExpect(status().isNotFound());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Транзакция с id " + transactionId + " не существует"));
     }
 
     @Test
@@ -205,29 +211,7 @@ public class SecurityIntegrationTest extends IntegrationTestBase {
 
         Long ownerId = registerUser(ownerUsername, ownerPassword);
 
-        CreateTransactionRequest transaction = CreateTransactionRequest.builder()
-                .amount(new BigDecimal("500.00"))
-                .description("Description")
-                .categoryId(categoryRepository.findByName("Еда").orElseThrow().getId())
-                .userId(ownerId).build();
-
-        String transactionBody = objectMapper.writeValueAsString(transaction);
-
-        MvcResult savedTransaction = mockMvc.perform(
-                        post("/transaction")
-                                .with(csrf())
-                                .with(httpBasic(ownerUsername, ownerPassword))
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content(transactionBody)
-                )
-                .andExpect(status().isCreated())
-                .andReturn();
-
-        String responseBodySavedTransaction = savedTransaction.getResponse().getContentAsString();
-
-        JsonNode rootTransaction = objectMapper.readTree(responseBodySavedTransaction);
-
-        Long transactionId = rootTransaction.get("id").asLong();
+        Long transactionId = createTransaction(ownerUsername, ownerPassword, ownerId);
 
         mockMvc.perform(
                         get("/transaction/{id}", transactionId)
@@ -236,5 +220,14 @@ public class SecurityIntegrationTest extends IntegrationTestBase {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(transactionId));
 
+    }
+
+    @Test
+    void shouldReturnUnauthorizedWhenGuestRequestsUsersTransaction() throws Exception {
+
+        mockMvc.perform(
+                        get("/transaction/{id}", 1)
+                )
+                .andExpect(status().isUnauthorized());
     }
 }
