@@ -73,7 +73,7 @@ public class SecurityIntegrationTest extends IntegrationTestBase {
                 .amount(new BigDecimal("500.00"))
                 .description("Description")
                 .categoryId(categoryRepository.findByName("Еда").orElseThrow().getId())
-                .userId(userId).build();
+                .build();
 
         String transactionBody = objectMapper.writeValueAsString(transaction);
 

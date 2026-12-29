@@ -54,7 +54,7 @@ public class TransactionService {
     }
 
     @Transactional
-    public TransactionResponse saveTransaction(CreateTransactionRequest request) {
+    public TransactionResponse saveTransaction(CreateTransactionRequest request, Long userId) {
 
         ValidationUtil.validate(request);
 
@@ -62,7 +62,7 @@ public class TransactionService {
 
         Category category = findCategoryOrThrow(request.getCategoryId());
 
-        User user = findUserOrThrow(request.getUserId());
+        User user = findUserOrThrow(userId);
         transaction.setCategory(category);
         transaction.setUser(user);
 
@@ -91,7 +91,7 @@ public class TransactionService {
         ValidationUtil.validate(id);
 
         Transaction transaction = transactionRepository.findById(id)
-                        .orElseThrow(() -> new TransactionNotFoundException(id));
+                .orElseThrow(() -> new TransactionNotFoundException(id));
 
 
         transactionRepository.delete(transaction);

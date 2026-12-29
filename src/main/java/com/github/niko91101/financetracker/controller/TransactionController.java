@@ -59,8 +59,9 @@ public class TransactionController {
     }
 
     @PostMapping
-    public ResponseEntity<TransactionResponse> saveTransaction(@Valid @RequestBody CreateTransactionRequest transaction) {
-        TransactionResponse savedTransaction = transactionService.saveTransaction(transaction);
+    public ResponseEntity<TransactionResponse> saveTransaction(@Valid @RequestBody CreateTransactionRequest transaction,
+                                                               @AuthenticationPrincipal CustomUserDetails user) {
+        TransactionResponse savedTransaction = transactionService.saveTransaction(transaction, user.getUserId());
 
         return ResponseEntity.created(URI.create("transaction/" + savedTransaction.getId())).body(savedTransaction);
     }

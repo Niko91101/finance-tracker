@@ -23,7 +23,4 @@ public class CreateTransactionRequest {
     @Positive(message = "ID категории не может быть меньше нуля")
     private Long categoryId;
 
-    @NotNull(message = "ID пользователя не может быть пустым")
-    @Positive(message = "ID пользователя не может быть меньше нуля")
-    private Long userId;
 }
